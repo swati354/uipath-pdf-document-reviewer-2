@@ -2,20 +2,30 @@
   "inputs": {
     "type": "object",
     "properties": {
-      "exampleInput": {
+      "bucketId": {
+        "type": "integer",
+        "required": true,
+        "description": "ID of the UiPath Storage Bucket containing the PDF"
+      },
+      "folderId": {
+        "type": "integer", 
+        "required": true,
+        "description": "ID of the folder within the bucket"
+      },
+      "path": {
         "type": "string",
         "required": true,
-        "description": "Example input field from automation"
+        "description": "Path to the PDF file within the bucket"
       }
     }
   },
   "outputs": {
     "type": "object",
     "properties": {
-      "exampleOutput": {
+      "remarks": {
         "type": "string",
         "required": true,
-        "description": "Example output field user must provide"
+        "description": "Reviewer's comments and assessment of the document"
       }
     }
   },
@@ -28,11 +38,11 @@
     "properties": {
       "Approve": {
         "type": "string",
-        "description": "Approve the request"
+        "description": "Approve the document"
       },
       "Reject": {
-        "type": "string",
-        "description": "Reject the request"
+        "type": "string", 
+        "description": "Reject the document"
       }
     }
   }
