@@ -2,12 +2,12 @@ import React, { useEffect, useState, useRef } from 'react';
 import { useActionContext } from '@/hooks/useActionContext';
 import { useBucketFile } from '@/hooks/useBucketFile';
 import { OutcomeButtons } from '@/components/action/OutcomeButtons';
+import { PDFViewer } from '@/components/ui/pdf-viewer';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Skeleton } from '@/components/ui/skeleton';
-import { FileText, AlertCircle, CheckCircle, XCircle, Loader2, Eye } from 'lucide-react';
+import { FileText, AlertCircle, CheckCircle, Eye } from 'lucide-react';
 /**
  * Initial data for the form (shown before Action Center sends data)
  */
@@ -18,9 +18,9 @@ const INITIAL_DATA = {
 };
 /**
  * PDF Document Reviewer Action App
- * 
- * Displays PDF documents from UiPath Storage Buckets and allows reviewers
- * to provide remarks and make approval/rejection decisions.
+ *
+ * Displays PDF documents from UiPath Storage Buckets using react-pdf library
+ * and allows reviewers to provide remarks and make approval/rejection decisions.
  */
 export function ActionPage() {
   const {
@@ -37,6 +37,7 @@ export function ActionPage() {
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [pdfLoading, setPdfLoading] = useState(false);
   const [pdfError, setPdfError] = useState<string | null>(null);
+  const [pdfPages, setPdfPages] = useState<number>(0);
   const hasFetchedRef = useRef(false);
   // Fetch PDF URL when we have the required data and SDK is initialized
   useEffect(() => {
@@ -80,6 +81,18 @@ export function ActionPage() {
   const handleRemarksChange = (value: string) => {
     updateField('remarks', value);
   };
+  // Handle PDF load success
+  const handlePdfLoadSuccess = (numPages: number) => {
+    console.log('[PDF Viewer] PDF loaded successfully with', numPages, 'pages');
+    setPdfPages(numPages);
+    setPdfError(null);
+  };
+  // Handle PDF load error
+  const handlePdfLoadError = (error: Error) => {
+    console.error('[PDF Viewer] PDF load error:', error);
+    setPdfError(error.message);
+    setPdfPages(0);
+  };
   return (
     <div className="min-h-screen bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -111,9 +124,12 @@ export function ActionPage() {
             </div>
             {/* Document info */}
             <div className="text-sm text-muted-foreground space-y-1">
-              <p><span className="font-medium">Bucket ID:</span> {formData.bucketId}</p>
-              <p><span className="font-medium">Folder ID:</span> {formData.folderId}</p>
-              <p><span className="font-medium">Document Path:</span> {formData.path}</p>
+              <p><span className="font-medium">Bucket ID:</span> {String(formData.bucketId)}</p>
+              <p><span className="font-medium">Folder ID:</span> {String(formData.folderId)}</p>
+              <p><span className="font-medium">Document Path:</span> {String(formData.path)}</p>
+              {pdfPages > 0 && (
+                <p><span className="font-medium">Pages:</span> {pdfPages}</p>
+              )}
             </div>
           </div>
           {/* Read-only notice */}
@@ -137,78 +153,18 @@ export function ActionPage() {
                     Document Viewer
                   </CardTitle>
                   <CardDescription>
-                    Review the PDF document below
+                    Review the PDF document below. Use the controls to navigate pages and adjust zoom.
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <div className="border border-border rounded-lg overflow-hidden bg-muted/30">
-                    {/* Loading state */}
-                    {(pdfLoading || bucketLoading) && (
-                      <div className="h-96 flex flex-col items-center justify-center space-y-4">
-                        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                        <div className="text-center space-y-2">
-                          <p className="text-sm font-medium">Loading document...</p>
-                          <p className="text-xs text-muted-foreground">
-                            Fetching PDF from UiPath Storage Bucket
-                          </p>
-                        </div>
-                        <div className="w-full max-w-xs space-y-2">
-                          <Skeleton className="h-4 w-full" />
-                          <Skeleton className="h-4 w-3/4" />
-                          <Skeleton className="h-4 w-1/2" />
-                        </div>
-                      </div>
-                    )}
-                    {/* Error state */}
-                    {(pdfError || bucketError) && !pdfLoading && !bucketLoading && (
-                      <div className="h-96 flex flex-col items-center justify-center space-y-4 p-6">
-                        <XCircle className="h-12 w-12 text-destructive" />
-                        <div className="text-center space-y-2">
-                          <p className="text-sm font-medium text-destructive">
-                            Failed to load document
-                          </p>
-                          <p className="text-xs text-muted-foreground max-w-md">
-                            {pdfError || bucketError}
-                          </p>
-                        </div>
-                        <Alert className="max-w-md">
-                          <AlertCircle className="h-4 w-4" />
-                          <AlertDescription className="text-xs">
-                            Please verify the bucket ID, folder ID, and file path are correct.
-                            Ensure you have proper permissions to access this document.
-                          </AlertDescription>
-                        </Alert>
-                      </div>
-                    )}
-                    {/* PDF iframe */}
-                    {pdfUrl && !pdfLoading && !bucketLoading && !pdfError && !bucketError && (
-                      <iframe
-                        src={pdfUrl}
-                        className="w-full h-96 lg:h-[600px]"
-                        title="PDF Document"
-                        style={{ border: 'none' }}
-                        onLoad={() => console.log('[PDF Viewer] PDF loaded successfully')}
-                        onError={() => {
-                          console.error('[PDF Viewer] PDF failed to load in iframe');
-                          setPdfError('Failed to display PDF in viewer');
-                        }}
-                      />
-                    )}
-                    {/* Preview mode placeholder */}
-                    {!hasActionCenterData && !pdfUrl && !pdfLoading && !bucketLoading && (
-                      <div className="h-96 flex flex-col items-center justify-center space-y-4 p-6 bg-gradient-to-br from-muted/50 to-muted/30">
-                        <FileText className="h-16 w-16 text-muted-foreground/50" />
-                        <div className="text-center space-y-2">
-                          <p className="text-sm font-medium text-muted-foreground">
-                            PDF Document Preview
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            In Action Center, the actual PDF will be displayed here
-                          </p>
-                        </div>
-                      </div>
-                    )}
-                  </div>
+                <CardContent className="p-0">
+                  <PDFViewer
+                    file={hasActionCenterData ? pdfUrl : null}
+                    loading={pdfLoading || bucketLoading}
+                    error={pdfError || bucketError}
+                    onLoadSuccess={handlePdfLoadSuccess}
+                    onLoadError={handlePdfLoadError}
+                    className="border-0 shadow-none"
+                  />
                 </CardContent>
               </Card>
             </div>
@@ -230,7 +186,7 @@ export function ActionPage() {
                     <Textarea
                       id="remarks"
                       placeholder="Enter your assessment, observations, and reasoning for your decision..."
-                      value={formData.remarks || ''}
+                      value={String(formData.remarks || '')}
                       onChange={(e) => handleRemarksChange(e.target.value)}
                       disabled={isReadOnly}
                       className="min-h-[120px] resize-none"
@@ -297,7 +253,7 @@ export function ActionPage() {
                         <p className="text-xs font-medium text-muted-foreground mb-1">
                           Final Remarks:
                         </p>
-                        <p className="text-sm">{formData.remarks}</p>
+                        <p className="text-sm">{String(formData.remarks)}</p>
                       </div>
                     )}
                   </CardContent>
