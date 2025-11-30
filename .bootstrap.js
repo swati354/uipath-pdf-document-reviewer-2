@@ -78,7 +78,8 @@ function updateWranglerJsonc() {
 
 function runSetupCommands() {
     const commands = [
-    "bun install hono"
+    "bun install hono",
+    "bun install react-pdf"
 ];
     
     if (commands.length === 0) {
