@@ -2,7 +2,7 @@
 
 A professional enterprise Action App for reviewing PDF documents from UiPath Storage Buckets with approval workflows. This application integrates seamlessly with UiPath Action Center to facilitate human-in-the-loop (HITL) workflows by displaying PDF documents and enabling reviewers to provide feedback and make critical decisions.
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/swati354/uipath-pdf-document-reviewer-2)
 
 ## Features
 
@@ -160,7 +160,7 @@ The built files will be in the `dist/` directory.
 
 ### Cloudflare Pages
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/swati354/uipath-pdf-document-reviewer-2)
 
 1. **Automatic Deployment**: Click the deploy button above to automatically deploy to Cloudflare Pages
 
